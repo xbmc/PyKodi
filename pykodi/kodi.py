@@ -1,4 +1,5 @@
 """Implementation of a Kodi inteface."""
+
 import aiohttp
 import urllib
 
@@ -70,6 +71,7 @@ def _hdr_hints(filename: str | None, folderpath: str | None) -> list[str]:
         for hint, pattern in _HDR_HINTS
         if pattern.search(name) or pattern.search(folder)
     ]
+
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -161,7 +163,9 @@ class KodiConnection:
 
         http_protocol = "https" if ssl else "http"
 
-        self._image_url = f"{http_protocol}://{image_auth_string}{_url_host(host)}:{port}/image"
+        self._image_url = (
+            f"{http_protocol}://{image_auth_string}{_url_host(host)}:{port}/image"
+        )
 
     async def connect(self) -> None:
         """Connect to kodi."""
@@ -283,7 +287,9 @@ class KodiWSConnection(KodiConnection):
         self._close_count = 0
         self._connect_lock: asyncio.Lock | None = None
         # The handshake of the running connect(), so close() can stop it
-        self._handshake: "asyncio.Task[Callable[[asyncio.Task[None]], None]]" | None = None
+        self._handshake: "asyncio.Task[Callable[[asyncio.Task[None]], None]]" | None = (
+            None
+        )
 
     @property
     def connected(self) -> bool:
@@ -476,9 +482,7 @@ class KodiWSConnection(KodiConnection):
             await asyncio.wait([handshake], timeout=self._timeout)
         await self._close_websocket_bounded(self._ws_task)
 
-    async def _close_websocket_bounded(
-        self, task: asyncio.Task[None] | None
-    ) -> None:
+    async def _close_websocket_bounded(self, task: asyncio.Task[None] | None) -> None:
         """Close the websocket, and abort it after the timeout."""
         try:
             await asyncio.wait_for(self._close_websocket(task), self._timeout)
